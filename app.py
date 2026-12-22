@@ -71,6 +71,43 @@ year_built = st.number_input(
     value=2000
 )
 
+neighborhood = st.selectbox(
+    "Neighborhood",
+    [
+        "Blmngtn", "Blueste", "BrDale", "BrkSide",
+        "ClearCr", "CollgCr", "Crawfor", "Edwards",
+        "Gilbert", "IDOTRR", "MeadowV", "Mitchel",
+        "NAmes", "NPkVill", "NWAmes", "NoRidge",
+        "NridgHt", "OldTown", "SWISU", "Sawyer",
+        "SawyerW", "Somerst", "StoneBr", "Timber",
+        "Veenker"
+    ]
+)
+
+house_style = st.selectbox(
+    "House Style",
+    [
+        "1.5Fin", "1.5Unf", "1Story", "2.5Fin",
+        "2.5Unf", "2Story", "SFoyer", "SLvl"
+    ]
+)
+
+exter_qual = st.selectbox(
+    "Exterior Quality",
+    ["Ex", "Fa", "Gd", "TA"]
+)
+
+kitchen_qual = st.selectbox(
+    "Kitchen Quality",
+    ["Ex", "Fa", "Gd", "TA"]
+)
+
+garage_type = st.selectbox(
+    "Garage Type",
+    ["2Types", "Attchd", "Basment", "BuiltIn",
+     "CarPort", "Detchd", "None"]
+)
+
 input_data = pd.DataFrame(0, index=[0], columns=model_columns)
 
 input_data["OverallQual"] = overall_qual
@@ -83,3 +120,27 @@ input_data["LotArea"] = lot_area
 input_data["GarageArea"] = garage_area
 input_data["GarageCars"] = garage_cars
 input_data["YearBuilt"] = year_built
+
+categorical_inputs = {
+    "Neighborhood": neighborhood,
+    "HouseStyle": house_style,
+    "ExterQual": exter_qual,
+    "KitchenQual": kitchen_qual,
+    "GarageType": garage_type
+}
+
+for feature, category in categorical_inputs.items():
+    column_name = f"{feature}_{category}"
+
+    if column_name in model_columns:
+        input_data[column_name] = 1
+
+if st.button("Predict House Price"):
+    st.write(
+    input_data.loc[:, input_data.iloc[0] != 0]
+)
+    prediction = model.predict(input_data)
+
+    st.success(
+        f"Estimated House Price: ${prediction[0]:,.2f}"
+    )
